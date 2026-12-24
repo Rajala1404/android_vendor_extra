@@ -1,0 +1,6 @@
+# Downloaded by download.py
+*.apk
+*.part
+
+# Your own settings, see README.md
+/local.mk

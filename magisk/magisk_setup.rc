@@ -1,0 +1,4 @@
+# Magisk adds this to init.rc. It waits until the boot is complete, because Magisk
+# does not create /data/adb earlier either.
+on property:sys.boot_completed=1
+    exec_background u:r:magisk:s0 root root -- /system/bin/sh ${MAGISKTMP}/magisk_setup.sh

@@ -1,0 +1,46 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The files that the Magisk app would copy to /data/adb/magisk
+genrule {
+    name: "magisk_tools",
+    enabled: select(soong_config_variable("extra", "magisk"), {
+        true: true,
+        default: false,
+    }),
+    srcs: ["Magisk.apk"],
+    out: [
+        "addon.d.sh",
+        "boot_patch.sh",
+        "bootctl",
+        "busybox",
+        "init-ld",
+        "magisk",
+        "magiskboot",
+        "magiskinit",
+        "magiskpolicy",
+        "util_functions.sh",
+    ],
+    cmd: "for out in $(out); do " +
+        "case $$out in " +
+        "*.sh) name=assets/$$(basename $$out) ;; " +
+        "*) name=lib/arm64-v8a/lib$$(basename $$out).so ;; " +
+        "esac; " +
+        "unzip -p $(in) $$name > $$out || exit 1; " +
+        "done",
+}
+
+prebuilt_etc {
+    name: "magisk_files",
+    enabled: select(soong_config_variable("extra", "magisk"), {
+        true: true,
+        default: false,
+    }),
+    srcs: [
+        ":magisk_tools",
+        "Magisk.apk",
+    ],
+    sub_dir: "magisk",
+    product_specific: true,
+}
