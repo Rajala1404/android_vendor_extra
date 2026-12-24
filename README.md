@@ -68,7 +68,8 @@ phone starts.
 
 microG and its companion app take the place of the Google Play services and the
 Play Store. LineageOS allows this for apps with microG's own signature, so the
-build contains the official releases without changes.
+build contains the official releases. It only stores their libraries and code
+uncompressed, as Android wants it for preinstalled apps.
 
 At first, microG does not contact Google. Push messages need "Google device
 registration" and "Cloud Messaging" in the microG settings, which are both off.

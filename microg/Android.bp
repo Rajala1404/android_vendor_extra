@@ -4,7 +4,9 @@
 
 // The apps keep microG's signature, for which LineageOS allows them to pose as
 // Google's. Their libraries are stored uncompressed, because Android does not
-// unpack them for preinstalled apps.
+// unpack them for preinstalled apps. The libraries for other processors have to
+// stay as well: the signature lists them, and Android leaves out an app in which
+// one of its signed files is missing.
 android_app_import {
     name: "GmsCore",
     enabled: select(soong_config_variable("extra", "microg"), {
@@ -15,7 +17,6 @@ android_app_import {
     presigned: true,
     privileged: true,
     product_specific: true,
-    strip_unused_jni_arch: true,
     dex_preopt: {
         enabled: false,
     },
