@@ -8,6 +8,12 @@
 
 EXTRA_MAGISK ?= true
 EXTRA_MICROG ?= true
+EXTRA_ANDROID_AUTO ?= true
+
+# Android Auto does not start without Google's apps for the search, for speech
+# and for maps. These get an empty placeholder: Search, Speech, Maps. The real
+# app cannot be installed on top of its placeholder.
+EXTRA_ANDROID_AUTO_PLACEHOLDERS ?= Search Speech
 
 define extra-require-file
 $(if $(wildcard vendor/extra/$(1)),,\
@@ -36,4 +42,15 @@ PRODUCT_PACKAGES += \
     FakeStore \
     GmsCore \
     GsfProxy
+endif
+
+ifeq ($(EXTRA_ANDROID_AUTO),true)
+$(call extra-require-file,stock/stock-vendor.mk,extract-files.py with the stock firmware)
+$(call soong_config_set_bool,extra,android_auto,true)
+$(call inherit-product, vendor/extra/stock/stock-vendor.mk)
+
+PRODUCT_PACKAGES += \
+    AndroidAutoFrameworkOverlay \
+    $(addprefix AndroidAutoPlaceholder,$(EXTRA_ANDROID_AUTO_PLACEHOLDERS)) \
+    privapp-permissions-com.google.android.projection.gearhead.xml
 endif

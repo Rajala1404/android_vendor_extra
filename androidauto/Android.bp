@@ -1,0 +1,62 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Makes the preinstalled Android Auto the app that may use cars
+runtime_resource_overlay {
+    name: "AndroidAutoFrameworkOverlay",
+    resource_dirs: ["overlay/res"],
+    manifest: "overlay/AndroidManifest.xml",
+    product_specific: true,
+}
+
+genrule {
+    name: "AndroidAutoStub_privapp_permissions",
+    defaults: ["extra_privapp_permissions"],
+    enabled: select(soong_config_variable("extra", "android_auto"), {
+        true: true,
+        default: false,
+    }),
+    device_common_srcs: ["//vendor/extra/stock:AndroidAutoStub"],
+    out: ["privapp-permissions-com.google.android.projection.gearhead.xml"],
+}
+
+prebuilt_etc_xml {
+    name: "privapp-permissions-com.google.android.projection.gearhead.xml",
+    enabled: select(soong_config_variable("extra", "android_auto"), {
+        true: true,
+        default: false,
+    }),
+    src: ":AndroidAutoStub_privapp_permissions",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+// Android Auto refuses to start without these apps of Google, but does not need
+// anything from them. The apps here are empty.
+java_defaults {
+    name: "android_auto_placeholder",
+    sdk_version: "current",
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app {
+    name: "AndroidAutoPlaceholderSearch",
+    defaults: ["android_auto_placeholder"],
+    manifest: "placeholder/search/AndroidManifest.xml",
+}
+
+android_app {
+    name: "AndroidAutoPlaceholderSpeech",
+    defaults: ["android_auto_placeholder"],
+    manifest: "placeholder/speech/AndroidManifest.xml",
+}
+
+android_app {
+    name: "AndroidAutoPlaceholderMaps",
+    defaults: ["android_auto_placeholder"],
+    manifest: "placeholder/maps/AndroidManifest.xml",
+}

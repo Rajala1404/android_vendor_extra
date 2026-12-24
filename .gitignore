@@ -2,5 +2,8 @@
 *.apk
 *.part
 
+# Created by extract-files.py
+/stock/
+
 # Your own settings, see README.md
 /local.mk

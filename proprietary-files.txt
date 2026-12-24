@@ -1,0 +1,2 @@
+# Android Auto
+product/priv-app/AndroidAutoStub/AndroidAutoStub.apk;PRESIGNED

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+
+     The same as in stock's GmsConfigOverlayCommon
+-->
+<resources>
+    <string name="config_systemAutomotiveProjection" translatable="false">com.google.android.projection.gearhead</string>
+    <!-- Messages and music, only applies to new users -->
+    <string name="config_defaultListenerAccessPackages" translatable="false">com.google.android.projection.gearhead</string>
+</resources>

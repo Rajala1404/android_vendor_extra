@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.google.android.apps.maps"
+          android:versionCode="2100000000"
+          android:versionName="placeholder">
+    <application android:label="Google Maps (placeholder)"
+                 android:hasCode="false"
+                 android:forceQueryable="true"/>
+</manifest>
