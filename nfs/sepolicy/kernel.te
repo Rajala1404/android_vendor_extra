@@ -1,0 +1,3 @@
+# The NFS client talks to servers from a privileged port, because most of them
+# do not accept anything else
+allow kernel self:global_capability_class_set net_bind_service;

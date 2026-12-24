@@ -1,0 +1,14 @@
+# Network file system client, built into the kernel
+CONFIG_NFS_FS=y
+CONFIG_NFS_V3=y
+CONFIG_NFS_V3_ACL=y
+CONFIG_NFS_V4=y
+CONFIG_NFS_V4_1=y
+CONFIG_NFS_V4_2=y
+
+# Only saves bandwidth for files with holes, but returned zeros instead of the
+# content in a test with NFS-Ganesha 4.3
+# CONFIG_NFS_V4_2_READ_PLUS is not set
+
+# Kerberos needs a daemon that Android does not have
+# CONFIG_RPCSEC_GSS_KRB5 is not set

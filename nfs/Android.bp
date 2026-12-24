@@ -1,0 +1,24 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "nfs_shares",
+    srcs: ["nfs_shares.cpp"],
+    init_rc: ["nfs_shares.rc"],
+    shared_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    system_ext_specific: true,
+}
+
+// Files in NFS/ change without Android knowing it
+runtime_resource_overlay {
+    name: "NfsMediaProviderOverlay",
+    resource_dirs: ["overlay/res"],
+    manifest: "overlay/AndroidManifest.xml",
+    product_specific: true,
+}

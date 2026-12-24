@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="extra.overlay.nfs.mediaprovider">
+    <overlay android:targetPackage="com.android.providers.media.module"
+             android:targetName="MediaProviderConfig"
+             android:isStatic="true"
+             android:priority="100" />
+</manifest>

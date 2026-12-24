@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Apps get the state of the server instead of an older one from the cache -->
+    <string-array name="config_supported_uncached_relative_paths" translatable="false">
+        <item>NFS/</item>
+    </string-array>
+</resources>

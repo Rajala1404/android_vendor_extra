@@ -3,12 +3,13 @@
 #
 # vendor/lineage/config/common.mk includes this file.
 
-# Your own settings, for example "EXTRA_MAGISK := false"
+# Your own settings, for example "EXTRA_NFS := false"
 -include vendor/extra/local.mk
 
 EXTRA_MAGISK ?= true
 EXTRA_MICROG ?= true
 EXTRA_ANDROID_AUTO ?= true
+EXTRA_NFS ?= true
 
 # Android Auto does not start without Google's apps for the search, for speech
 # and for maps. These get an empty placeholder: Search, Speech, Maps. The real
@@ -53,4 +54,16 @@ PRODUCT_PACKAGES += \
     AndroidAutoFrameworkOverlay \
     $(addprefix AndroidAutoPlaceholder,$(EXTRA_ANDROID_AUTO_PLACEHOLDERS)) \
     privapp-permissions-com.google.android.projection.gearhead.xml
+endif
+
+ifeq ($(EXTRA_NFS),true)
+PRODUCT_PACKAGES += \
+    NfsMediaProviderOverlay \
+    nfs_shares
+
+# Android's requirements ask for a kernel without NFS. The phone does not check
+# that, but the build would stop, and it cannot make an exception for one option.
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/extra/nfs/sepolicy
 endif
