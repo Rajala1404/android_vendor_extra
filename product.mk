@@ -7,6 +7,7 @@
 -include vendor/extra/local.mk
 
 EXTRA_MAGISK ?= true
+EXTRA_MICROG ?= true
 
 define extra-require-file
 $(if $(wildcard vendor/extra/$(1)),,\
@@ -23,4 +24,16 @@ PRODUCT_PACKAGES += \
 # Made by magisk/build/tasks/magisk.mk from the normal ramdisk
 BOARD_PREBUILT_INIT_BOOT_IMAGE = \
     $(PRODUCT_OUT)/obj/PACKAGING/init_boot_magisk_intermediates/init_boot.img
+endif
+
+ifeq ($(EXTRA_MICROG),true)
+$(call extra-require-file,microg/GmsCore.apk,download.py)
+$(call extra-require-file,microg/FakeStore.apk,download.py)
+$(call extra-require-file,microg/GsfProxy.apk,download.py)
+$(call soong_config_set_bool,extra,microg,true)
+
+PRODUCT_PACKAGES += \
+    FakeStore \
+    GmsCore \
+    GsfProxy
 endif

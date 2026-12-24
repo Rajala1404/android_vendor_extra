@@ -1,0 +1,115 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The apps keep microG's signature, for which LineageOS allows them to pose as
+// Google's. Their libraries are stored uncompressed, because Android does not
+// unpack them for preinstalled apps.
+android_app_import {
+    name: "GmsCore",
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    apk: "GmsCore.apk",
+    presigned: true,
+    privileged: true,
+    product_specific: true,
+    strip_unused_jni_arch: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "default-permissions-microg.xml",
+        "privapp-permissions-com.google.android.gms.xml",
+        "sysconfig-microg.xml",
+    ],
+}
+
+android_app_import {
+    name: "FakeStore",
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    apk: "FakeStore.apk",
+    presigned: true,
+    privileged: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["privapp-permissions-com.android.vending.xml"],
+}
+
+android_app_import {
+    name: "GsfProxy",
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    apk: "GsfProxy.apk",
+    presigned: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+genrule {
+    name: "GmsCore_privapp_permissions",
+    defaults: ["extra_privapp_permissions"],
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    srcs: ["GmsCore.apk"],
+    out: ["privapp-permissions-com.google.android.gms.xml"],
+}
+
+prebuilt_etc_xml {
+    name: "privapp-permissions-com.google.android.gms.xml",
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    src: ":GmsCore_privapp_permissions",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+genrule {
+    name: "FakeStore_privapp_permissions",
+    defaults: ["extra_privapp_permissions"],
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    srcs: ["FakeStore.apk"],
+    out: ["privapp-permissions-com.android.vending.xml"],
+}
+
+prebuilt_etc_xml {
+    name: "privapp-permissions-com.android.vending.xml",
+    enabled: select(soong_config_variable("extra", "microg"), {
+        true: true,
+        default: false,
+    }),
+    src: ":FakeStore_privapp_permissions",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc_xml {
+    name: "default-permissions-microg.xml",
+    src: "default-permissions-microg.xml",
+    sub_dir: "default-permissions",
+    product_specific: true,
+}
+
+prebuilt_etc_xml {
+    name: "sysconfig-microg.xml",
+    src: "sysconfig-microg.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}

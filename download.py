@@ -22,6 +22,21 @@ FILES = {
         f'{GITHUB}/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk',
         '89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7',
     ),
+    # microG 0.3.19
+    'microg/GmsCore.apk': (
+        f'{GITHUB}/microg/GmsCore/releases/download/v0.3.19.252432/'
+        'com.google.android.gms-252432038.apk',
+        '9538d04e2a9dec0d4bc6bf1fdc6f10fa1d538633b5c2bef828f4225ab3fe2390',
+    ),
+    'microg/FakeStore.apk': (
+        f'{GITHUB}/microg/GmsCore/releases/download/v0.3.19.252432/'
+        'com.android.vending-85222538.apk',
+        '8d4cd000ea32321e6a26f5aa81781d38f9a245420a46061122564b7d284fc82e',
+    ),
+    'microg/GsfProxy.apk': (
+        f'{GITHUB}/microg/GsfProxy/releases/download/v0.1.0/GsfProxy.apk',
+        '86891b174301f06a1c84187b545a0a2a57044c6b768f3e84e865908743349692',
+    ),
 }
 
 

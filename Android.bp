@@ -1,0 +1,15 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+filegroup {
+    name: "extra_privapp_permissions.sh",
+    srcs: ["tools/privapp_permissions.sh"],
+}
+
+genrule_defaults {
+    name: "extra_privapp_permissions",
+    tools: ["aapt2"],
+    tool_files: [":extra_privapp_permissions.sh"],
+    cmd: "$(location :extra_privapp_permissions.sh) $(location aapt2) $(in) > $(out)",
+}
