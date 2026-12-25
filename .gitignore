@@ -1,5 +1,6 @@
 # Downloaded by download.py
 *.apk
+*.ttf
 *.part
 
 # Created by extract-files.py

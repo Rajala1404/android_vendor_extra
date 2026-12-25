@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Downloads the apps that are too big for this repo.
+"""Downloads the apps and fonts that are too big for this repo.
 
 vendorsetup.sh runs this with every "source build/envsetup.sh". It does nothing
-when all files are there. To update an app, change its URL and hash here.
+when all files are there. To update a file, change its URL and hash here.
 """
 
 import hashlib
@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 GITHUB = 'https://github.com'
+GITHUB_FILES = 'https://raw.githubusercontent.com'
 
 FILES = {
     # Magisk 31.1. Android 17 needs at least 31.0.
@@ -36,6 +37,23 @@ FILES = {
     'microg/GsfProxy.apk': (
         f'{GITHUB}/microg/GsfProxy/releases/download/v0.1.0/GsfProxy.apk',
         '86891b174301f06a1c84187b545a0a2a57044c6b768f3e84e865908743349692',
+    ),
+    # JetBrains Mono 2.304
+    'fonts/JetBrainsMono.ttf': (
+        f'{GITHUB_FILES}/JetBrains/JetBrainsMono/v2.304/fonts/variable/'
+        'JetBrainsMono%5Bwght%5D.ttf',
+        '662a196d58f1183bf2d77428b6d5283fe3f45161ab021bea4036bc98e5cac016',
+    ),
+    'fonts/JetBrainsMono-Italic.ttf': (
+        f'{GITHUB_FILES}/JetBrains/JetBrainsMono/v2.304/fonts/variable/'
+        'JetBrainsMono-Italic%5Bwght%5D.ttf',
+        'f115aaa12113718c02ce72864fe6823b87241bc23d3e44cf1220155f861063f2',
+    ),
+    # blobmoji2 18r2: the blobs, and Noto's current emojis for everything else
+    'fonts/Blobmoji.ttf': (
+        f'{GITHUB}/DavidBerdik/blobmoji2/releases/download/blobmoji-18r2/'
+        'Noto-COLRv1.ttf',
+        '16566e4ae79de86a6001ac7aaf90baeb9c7b9c2bb6fecd5ea17c5e103c364718',
     ),
 }
 

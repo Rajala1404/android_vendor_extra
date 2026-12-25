@@ -10,6 +10,7 @@ EXTRA_MAGISK ?= true
 EXTRA_MICROG ?= true
 EXTRA_ANDROID_AUTO ?= true
 EXTRA_NFS ?= true
+EXTRA_FONTS ?= true
 
 # Android Auto does not start without Google's apps for the search, for speech
 # and for maps. These get an empty placeholder: Search, Speech, Maps. The real
@@ -66,4 +67,17 @@ PRODUCT_PACKAGES += \
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/extra/nfs/sepolicy
+endif
+
+ifeq ($(EXTRA_FONTS),true)
+$(call extra-require-file,fonts/JetBrainsMono.ttf,download.py)
+$(call extra-require-file,fonts/JetBrainsMono-Italic.ttf,download.py)
+$(call extra-require-file,fonts/Blobmoji.ttf,download.py)
+$(call soong_config_set_bool,extra,fonts,true)
+
+# fonts/build/tasks/fonts.mk makes them the default
+PRODUCT_PACKAGES += \
+    extra_Blobmoji \
+    extra_JetBrainsMono \
+    extra_JetBrainsMono-Italic
 endif

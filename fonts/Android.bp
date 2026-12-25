@@ -1,0 +1,80 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+license {
+    name: "extra_fonts_license",
+    license_kinds: ["SPDX-license-identifier-OFL"],
+    license_text: ["OFL.txt"],
+}
+
+python_binary_host {
+    name: "extra_fonts",
+    main: "fonts.py",
+    srcs: ["fonts.py"],
+    libs: ["fontTools"],
+}
+
+genrule_defaults {
+    name: "extra_fonts_prepare",
+    tools: ["extra_fonts"],
+    cmd: "$(location extra_fonts) font $(in) $(out)",
+}
+
+genrule {
+    name: "extra_JetBrainsMono_prepared",
+    defaults: ["extra_fonts_prepare"],
+    enabled: select(soong_config_variable("extra", "fonts"), {
+        true: true,
+        default: false,
+    }),
+    srcs: ["JetBrainsMono.ttf"],
+    out: ["prepared/JetBrainsMono.ttf"],
+}
+
+genrule {
+    name: "extra_JetBrainsMono-Italic_prepared",
+    defaults: ["extra_fonts_prepare"],
+    enabled: select(soong_config_variable("extra", "fonts"), {
+        true: true,
+        default: false,
+    }),
+    srcs: ["JetBrainsMono-Italic.ttf"],
+    out: ["prepared/JetBrainsMono-Italic.ttf"],
+}
+
+prebuilt_font {
+    name: "extra_JetBrainsMono",
+    licenses: ["extra_fonts_license"],
+    enabled: select(soong_config_variable("extra", "fonts"), {
+        true: true,
+        default: false,
+    }),
+    src: ":extra_JetBrainsMono_prepared",
+    filename: "JetBrainsMono.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "extra_JetBrainsMono-Italic",
+    licenses: ["extra_fonts_license"],
+    enabled: select(soong_config_variable("extra", "fonts"), {
+        true: true,
+        default: false,
+    }),
+    src: ":extra_JetBrainsMono-Italic_prepared",
+    filename: "JetBrainsMono-Italic.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "extra_Blobmoji",
+    licenses: ["extra_fonts_license"],
+    enabled: select(soong_config_variable("extra", "fonts"), {
+        true: true,
+        default: false,
+    }),
+    src: "Blobmoji.ttf",
+    filename: "Blobmoji.ttf",
+    product_specific: true,
+}

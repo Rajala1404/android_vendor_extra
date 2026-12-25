@@ -1,10 +1,11 @@
 # Extras for LineageOS builds
 
-This repo adds Magisk, microG, Android Auto and network shares (NFS) to a
-LineageOS 24.0 build. LineageOS includes `vendor/extra` by itself when the
-folder exists, so no other repo has to be changed or forked. Everything becomes
-part of the normal images, which the build signs with its own keys. A locked
-boot loader, the Updater and incremental OTAs keep working.
+This repo adds Magisk, microG, Android Auto, network shares (NFS), JetBrains
+Mono and blob emojis to a LineageOS 24.0 build. LineageOS includes
+`vendor/extra` by itself when the folder exists, so no other repo has to be
+changed or forked. Everything becomes part of the normal images, which the build
+signs with its own keys. A locked boot loader, the Updater and incremental OTAs
+keep working.
 
 It is made for the Sony Xperia 1 VIII (pdx267) and for userdebug builds, the
 default of LineageOS. On other devices, Magisk needs the partitions `init_boot`
@@ -30,11 +31,11 @@ cd vendor/extra
 ./extract-files.py /path/to/stock-ota.zip
 ```
 
-Then build as usual. `build/envsetup.sh` downloads Magisk and microG from their
-GitHub releases, about 120 MB, and checks them against the hashes in
-`download.py`. It only does this again when the versions there change. If the
-build runs in a container without internet access, run
-`vendor/extra/download.py` outside of it first.
+Then build as usual. `build/envsetup.sh` downloads Magisk, microG and the fonts
+from GitHub, about 125 MB, and checks them against the hashes in `download.py`.
+It only does this again when the versions there change. If the build runs in a
+container without internet access, run `vendor/extra/download.py` outside of it
+first.
 
 All parts are on by default. To leave some out, create `vendor/extra/local.mk`
 with one or more of these lines:
@@ -44,6 +45,7 @@ EXTRA_MAGISK := false
 EXTRA_MICROG := false
 EXTRA_ANDROID_AUTO := false
 EXTRA_NFS := false
+EXTRA_FONTS := false
 ```
 
 This repo applies to every device that is built from the same source tree.
@@ -158,6 +160,28 @@ Android's requirements ask for a kernel without NFS. The phone does not check
 that, but the build does. This part therefore switches off the check of the
 kernel options with `PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS`.
 
+## Fonts
+
+[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) replaces Roboto and
+Google Sans in the interface, in apps and on websites without a font of their
+own. It is the default for normal text and for code. The emojis are blobs again,
+from [blobmoji2](https://github.com/DavidBerdik/blobmoji2). Everything that
+these fonts do not have looks as before, because the normal fonts stay behind
+them. Apps that bring their own fonts or emojis are not affected.
+
+All texts become about 25 % wider, so some labels do not fit anymore. A smaller
+font size in the display settings helps. JetBrains Mono also turns combinations
+like `->` and `!=` into one sign, in normal text as well.
+
+`fonts/fonts.py` makes small changes to JetBrains Mono during the build. The
+lines and the small letters get the height that they have in Roboto, because
+layouts are made for that. The black and white ⚡ is removed, because Android
+would show it instead of the emoji.
+
+Android reads only one file with changes to its fonts, and LineageOS already has
+one. The build therefore adds the fonts to that installed file, and to the older
+list that browsers read, before it makes the images.
+
 ## If Android does not start
 
 The build that was running before stays on the other slot, and the boot loader
@@ -167,6 +191,7 @@ get further than its logo, install another build in the recovery with
 
 ## License
 
-The files in this repo are under the Apache License 2.0. The apps are not part
-of it: Magisk is under the GPL 3.0 and microG under the Apache License 2.0.
+The files in this repo are under the Apache License 2.0. The apps and fonts are
+not part of it: Magisk is under the GPL 3.0, microG under the Apache License
+2.0, and both fonts under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 Android Auto belongs to Google, so do not publish builds that contain it.
