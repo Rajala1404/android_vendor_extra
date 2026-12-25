@@ -55,6 +55,9 @@ all others. It takes the same steps as the Magisk app, which can only write an
 unsigned image. The app is installed shortly after the first start. Restart the
 phone once after that, because modules and Zygisk only work from then on.
 
+Magisk does not ask when an app wants root, it refuses. Open the "Superuser" tab
+of the Magisk app first, tap the plus sign and select the app.
+
 Do not use "Install" for Magisk or "Uninstall Magisk" in the app. Both write an
 unsigned image, which a locked boot loader refuses. New versions of Magisk come
 with the build: change the version in `download.py` and install the new build,
