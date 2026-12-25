@@ -60,6 +60,15 @@ phone once after that, because modules and Zygisk only work from then on.
 Magisk does not ask when an app wants root, it refuses. Open the "Superuser" tab
 of the Magisk app first, tap the plus sign and select the app.
 
+To hide root from an app, turn on Zygisk in the settings of the Magisk app and
+restart the phone. Then turn on "Enforce DenyList" and select the app under
+"Configure DenyList". The home screen of the Magisk app tells whether Zygisk
+really runs. The selected app finds neither `su` nor Magisk's files anymore. It
+can still see that the Magisk app is installed and that the phone does not run
+its stock firmware. The files that the build adds for Magisk are visible to all
+apps too, so they are in one file with a neutral name,
+`/product/etc/extra/tools.zip`.
+
 Do not use "Install" for Magisk or "Uninstall Magisk" in the app. Both write an
 unsigned image, which a locked boot loader refuses. New versions of Magisk come
 with the build: change the version in `download.py` and install the new build,
