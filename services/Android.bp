@@ -1,0 +1,19 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Android reads the list of additional services from one overlay only, so the
+// parts of this repo that have one share it.
+runtime_resource_overlay {
+    name: "ExtraServicesFrameworkOverlay",
+    manifest: "overlay/AndroidManifest.xml",
+    resource_dirs: select((
+        soong_config_variable("extra", "kde_connect"),
+        soong_config_variable("extra", "screenshots"),
+    ), {
+        (true, true): ["overlay/both"],
+        (true, default): ["overlay/clipboard"],
+        (default, default): ["overlay/screenshots"],
+    }),
+    product_specific: true,
+}

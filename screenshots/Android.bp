@@ -1,0 +1,17 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Runs in Android's system process, see PRODUCT_SYSTEM_SERVER_JARS_EXTRA in
+// product.mk
+java_library {
+    name: "extra_screenshots",
+    srcs: ["src/**/*.java"],
+    libs: [
+        "framework",
+        "services.impl",
+    ],
+    sdk_version: "core_platform",
+    installable: true,
+    system_ext_specific: true,
+}

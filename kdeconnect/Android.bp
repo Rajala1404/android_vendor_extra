@@ -35,10 +35,3 @@ java_library {
     installable: true,
     system_ext_specific: true,
 }
-
-runtime_resource_overlay {
-    name: "KdeConnectFrameworkOverlay",
-    resource_dirs: ["overlay/res"],
-    manifest: "overlay/AndroidManifest.xml",
-    product_specific: true,
-}

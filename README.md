@@ -1,11 +1,11 @@
 # Extras for LineageOS builds
 
-This repo adds Magisk, microG, Android Auto, KDE Connect, network shares (NFS),
-JetBrains Mono and blob emojis to a LineageOS 24.0 build. LineageOS includes
-`vendor/extra` by itself when the folder exists, so no other repo has to be
-changed or forked. Everything becomes part of the normal images, which the build
-signs with its own keys. A locked boot loader, the Updater and incremental OTAs
-keep working.
+This repo adds Magisk, microG, Android Auto, KDE Connect, screenshots without
+limits, network shares (NFS), JetBrains Mono and blob emojis to a LineageOS 24.0
+build. LineageOS includes `vendor/extra` by itself when the folder exists, so no
+other repo has to be changed or forked. Everything becomes part of the normal
+images, which the build signs with its own keys. A locked boot loader, the
+Updater and incremental OTAs keep working.
 
 It is made for the Sony Xperia 1 VIII (pdx267) and for userdebug builds, the
 default of LineageOS. On other devices, Magisk needs the partitions `init_boot`
@@ -45,6 +45,7 @@ EXTRA_MAGISK := false
 EXTRA_MICROG := false
 EXTRA_ANDROID_AUTO := false
 EXTRA_KDE_CONNECT := false
+EXTRA_SCREENSHOTS := false
 EXTRA_NFS := false
 EXTRA_FONTS := false
 ```
@@ -144,6 +145,36 @@ in `kdeconnect/src` runs in Android's system process and answers one question
 differently: whether KDE Connect has the permission to read the clipboard in the
 background. Nothing changes for other apps. None of them can pass itself off as
 KDE Connect, because Android only accepts updates with the same signature.
+
+## Screenshots
+
+Screenshots and recordings of the screen work in all apps, also in those that do
+not allow them, and no app notices them. The Xposed modules Enable Screenshot
+and CaptureSposed do the same. This part needs neither root nor Zygisk, and also
+works in `user` builds.
+
+- Apps can mark their windows as secure (`FLAG_SECURE`), and a screenshot leaves
+  those out. Android has a switch that ignores this, but only follows it in
+  builds for debugging. A small service turns it on in all builds.
+- Since Android 14, an app can ask to be told of screenshots. The service puts a
+  stand-in between the apps and Android's activity service, which drops this
+  request and passes on all others.
+- Since Android 15, an app can ask whether the screen is being recorded. The
+  service keeps Android from watching for recordings, so the answer is always
+  no.
+
+Whatever sees the screen now also sees banking apps, password managers and the
+PIN on the lock screen: recordings, a TV that shows the screen, and the previews
+in the list of recent apps. To protect these windows again, run this. It works
+at once, and the same with 1 undoes it:
+
+```sh
+adb shell settings put secure disable_secure_windows 0
+```
+
+Videos with copy protection stay black, because they have a protection of their
+own. Some apps look for new pictures in the storage to notice screenshots. Only
+taking away their permission for photos prevents that.
 
 ## NFS
 

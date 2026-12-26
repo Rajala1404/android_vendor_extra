@@ -10,6 +10,7 @@ EXTRA_MAGISK ?= true
 EXTRA_MICROG ?= true
 EXTRA_ANDROID_AUTO ?= true
 EXTRA_KDE_CONNECT ?= true
+EXTRA_SCREENSHOTS ?= true
 EXTRA_NFS ?= true
 EXTRA_FONTS ?= true
 
@@ -64,11 +65,21 @@ $(call soong_config_set_bool,extra,kde_connect,true)
 
 PRODUCT_PACKAGES += \
     KdeConnect \
-    KdeConnectFrameworkOverlay \
+    ExtraServicesFrameworkOverlay \
     extra_clipboard_access
 
 # Runs in Android's system process, after Android's and LineageOS' own services
 PRODUCT_SYSTEM_SERVER_JARS_EXTRA += system_ext:extra_clipboard_access
+endif
+
+ifeq ($(EXTRA_SCREENSHOTS),true)
+$(call soong_config_set_bool,extra,screenshots,true)
+
+PRODUCT_PACKAGES += \
+    ExtraServicesFrameworkOverlay \
+    extra_screenshots
+
+PRODUCT_SYSTEM_SERVER_JARS_EXTRA += system_ext:extra_screenshots
 endif
 
 ifeq ($(EXTRA_NFS),true)
