@@ -3,6 +3,15 @@
 #
 # vendor/lineage/config/common.mk includes this file.
 
+# The apps that get root, as <package>:<SHA-256 of its certificate>. An app that
+# several sources sign can have several certificates, separated by commas. Here these
+# are F-Droid and, except for Termux, the developers (GitHub, IzzyOnDroid). Termux'
+# own builds are signed with a key that is public, never add that one.
+EXTRA_ROOT_APPS := \
+    com.looker.droidify:b4f1c8a81e4b9f6e02638e93bead56656502c21fb95c8d3ec93d0cdd1f6e0d3f,ed8859c55af311162658b94af982b9f091dcd27628d4de3486d1217ebf3c9935 \
+    com.machiav3lli.backup:6a0b8db98c68d972da3e060978c2d0a230ec85be0542b302faf0b5b1bc4ef007,c94f10243c14d57dd69dede61c234bb5e8bb0704d61b45dafe496728ac32f378 \
+    com.termux:228fb2cfe90831c1499ec3ccaf61e96e8e1ce70766b9474672ce427334d41c42
+
 # Your own settings, for example "EXTRA_NFS := false"
 -include vendor/extra/local.mk
 
@@ -70,6 +79,24 @@ PRODUCT_PACKAGES += \
 
 # Runs in Android's system process, after Android's and LineageOS' own services
 PRODUCT_SYSTEM_SERVER_JARS_EXTRA += system_ext:extra_clipboard_access
+endif
+
+ifneq ($(strip $(EXTRA_ROOT_APPS)),)
+ifeq ($(TARGET_BUILD_VARIANT),user)
+# The build refuses a process that may do everything
+$(warning vendor/extra: no root for apps, this needs a userdebug build)
+else
+$(call soong_config_set,extra,root_apps,$(strip $(EXTRA_ROOT_APPS)))
+
+PRODUCT_PACKAGES += \
+    ExtraServicesFrameworkOverlay \
+    extra_root \
+    extra_root_apps
+
+PRODUCT_SYSTEM_SERVER_JARS_EXTRA += system_ext:extra_root_apps
+
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/extra/root/sepolicy
+endif
 endif
 
 ifeq ($(EXTRA_SCREENSHOTS),true)

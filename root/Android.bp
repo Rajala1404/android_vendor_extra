@@ -1,0 +1,50 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The root process, and the "su" that it gives to the apps. That one has to work with
+// the environment and the restrictions of any app, so it is static.
+cc_binary {
+    name: "extra_root",
+    srcs: ["extra_root.cpp"],
+    init_rc: ["extra_root.rc"],
+    static_executable: true,
+    static_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    system_ext_specific: true,
+}
+
+genrule {
+    name: "extra_root_apps_list",
+    tool_files: ["apps.sh"],
+    cmd: "$(location apps.sh) " + select(soong_config_variable("extra", "root_apps"), {
+        any @ apps: apps,
+        default: "",
+    }) + " > $(out)",
+    out: ["extra/root/Apps.java"],
+}
+
+// Runs in Android's system process, see PRODUCT_SYSTEM_SERVER_JARS_EXTRA in
+// product.mk
+java_library {
+    name: "extra_root_apps",
+    enabled: select(soong_config_variable("extra", "root_apps"), {
+        any: true,
+        default: false,
+    }),
+    srcs: [
+        "src/**/*.java",
+        ":extra_root_apps_list",
+    ],
+    libs: [
+        "framework",
+        "services.impl",
+    ],
+    sdk_version: "core_platform",
+    installable: true,
+    system_ext_specific: true,
+}

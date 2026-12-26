@@ -1,11 +1,11 @@
 # Extras for LineageOS builds
 
-This repo adds Magisk, microG, Android Auto, KDE Connect, screenshots without
-limits, network shares (NFS), JetBrains Mono and blob emojis to a LineageOS 24.0
-build. LineageOS includes `vendor/extra` by itself when the folder exists, so no
-other repo has to be changed or forked. Everything becomes part of the normal
-images, which the build signs with its own keys. A locked boot loader, the
-Updater and incremental OTAs keep working.
+This repo adds Magisk, root for some apps without Magisk, microG, Android Auto,
+KDE Connect, screenshots without limits, network shares (NFS), JetBrains Mono
+and blob emojis to a LineageOS 24.0 build. LineageOS includes `vendor/extra` by
+itself when the folder exists, so no other repo has to be changed or forked.
+Everything becomes part of the normal images, which the build signs with its own
+keys. A locked boot loader, the Updater and incremental OTAs keep working.
 
 It is made for the Sony Xperia 1 VIII (pdx267) and for userdebug builds, the
 default of LineageOS. On other devices, Magisk needs the partitions `init_boot`
@@ -42,6 +42,7 @@ with one or more of these lines:
 
 ```make
 EXTRA_MAGISK := false
+EXTRA_ROOT_APPS :=
 EXTRA_MICROG := false
 EXTRA_ANDROID_AUTO := false
 EXTRA_KDE_CONNECT := false
@@ -79,6 +80,50 @@ which updates the app and its files at the first start.
 If a module keeps Android from starting, Magisk switches all modules off after
 two failed starts, or at once when you hold the volume down button while the
 phone starts.
+
+## Root for apps
+
+Termux, Neo Backup and Droid-ify get root without Magisk, if they are installed.
+They only have to run `su`. There is no question and no app to manage it, so
+everything that runs in one of these apps can become root at any time.
+
+The list is in `product.mk`. Each entry is the name of a package and the SHA-256
+of its certificate, so no other app can pass itself off as this one. To add an
+app, for example Material Files from F-Droid, write this into
+`vendor/extra/local.mk`. With `:=` instead of `+=`, it replaces the list.
+`apksigner verify --print-certs` from the Android SDK shows the certificate of
+an APK:
+
+```make
+EXTRA_ROOT_APPS += \
+    me.zhanghai.android.files:9c22a742fa200c85bafbc9924a02ddc8f3a0b975d4d7b5a8da21d7cf34ce2b20
+```
+
+Termux has to come from F-Droid. The APKs on GitHub are signed with a key that
+everybody can download, so every app could be this Termux.
+
+`su` sees the file system like the app that runs it, as in Magisk. With `su -mm`
+it sees all of it, for example the data of all other apps. This shows which apps
+get and use root, and the certificate of an app that does not match the list:
+
+```sh
+adb logcat -d -s extra_root RootApps
+```
+
+If Magisk is part of the build too, its `su` comes first. The one from here is
+`/system/xbin/su`. When it works for your apps, set `EXTRA_MAGISK := false` and
+uninstall the Magisk app like any other app. Its modules and Zygisk are gone
+then. For root over USB, LineageOS has "Rooted debugging" in the developer
+options.
+
+A small program (`root/extra_root.cpp`) runs as root from the start and executes
+the commands. When one of the apps starts, a service in Android's system process
+tells it. The program then puts `su` into `/system/xbin`, but only in the view
+of the file system that Android gives to this app. Other apps have their own and
+do not find it.
+
+This needs a userdebug build. The build does not allow such a process in `user`
+builds and leaves it out there.
 
 ## microG
 

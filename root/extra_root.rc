@@ -1,0 +1,8 @@
+# Gives root to the apps in EXTRA_ROOT_APPS. It runs in the domain su, which SELinux
+# only leaves without limits in userdebug builds. Android's system process talks to it
+# over the socket.
+service extra_root /system_ext/bin/extra_root --daemon
+    class main
+    user root
+    group root
+    socket extra_root seqpacket 0600 system system

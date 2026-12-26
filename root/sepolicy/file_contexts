@@ -1,0 +1,2 @@
+/(system_ext|system/system_ext)/bin/extra_root  u:object_r:extra_root_exec:s0
+/dev/socket/extra_root                          u:object_r:extra_root_control_socket:s0

@@ -1,0 +1,20 @@
+# The root process for the apps in EXTRA_ROOT_APPS, and what these apps run as su.
+# Other apps cannot read this file.
+type extra_root_exec, system_file_type, exec_type, file_type;
+
+# Its sockets: for Android's system process, and for the apps. No other app can see
+# the second one, see extra_root.cpp. Apps only write to files of their own level,
+# except for those of an mlstrustedobject.
+type extra_root_control_socket, file_type, coredomain_socket;
+type extra_root_socket, file_type, coredomain_socket, mlstrustedobject;
+
+userdebug_or_eng(`
+  domain_auto_trans(init, extra_root_exec, su)
+
+  allow system_server extra_root_control_socket:sock_file write;
+  allow { priv_app_all untrusted_app_all } extra_root_socket:sock_file { getattr write };
+
+  # Commands like pm hand their terminal over to the system process. If the output of su
+  # goes somewhere else, as in "su -c pm ... | grep ...", it is the one of the app.
+  allow system_server untrusted_app_all_devpts:chr_file { getattr read write };
+')
