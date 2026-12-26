@@ -24,7 +24,7 @@ import com.android.server.pm.permission.PermissionManagerServiceInternal.CheckPe
  * this one app with yes, and leaves everything else to Android. No other app can
  * pose as KDE Connect, because it is preinstalled.
  *
- * Android starts it, see config_deviceSpecificSystemServices in services/overlay.
+ * Android starts it, see services/Android.bp.
  */
 public final class ClipboardAccessService extends SystemService {
     private static final String TAG = "ClipboardAccess";

@@ -26,8 +26,7 @@ import java.lang.reflect.Field;
  * Allows screenshots and recordings of the screen in all apps, and keeps the apps
  * from noticing them.
  *
- * Android starts this service, see config_deviceSpecificSystemServices in
- * services/overlay.
+ * Android starts this service, see services/Android.bp.
  */
 public final class ScreenshotService extends SystemService {
     private static final String TAG = "Screenshots";

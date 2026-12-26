@@ -2,18 +2,28 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// Android reads the list of additional services from one overlay only, so the
-// parts of this repo that have one share it.
+// Android starts the services in config_deviceSpecificSystemServices in addition to
+// its own. It reads this list from one overlay only, so all parts of this repo that
+// have a service share it.
+genrule {
+    name: "ExtraServicesFrameworkOverlay_res",
+    tools: ["soong_zip"],
+    tool_files: ["resources.sh"],
+    cmd: "$(location resources.sh) $(genDir)/res" +
+        select(soong_config_variable("extra", "kde_connect"), {
+            true: " extra.clipboard.ClipboardAccessService",
+            default: "",
+        }) +
+        select(soong_config_variable("extra", "screenshots"), {
+            true: " extra.screenshots.ScreenshotService",
+            default: "",
+        }) +
+        " && $(location soong_zip) -o $(out) -C $(genDir)/res -D $(genDir)/res",
+    out: ["ExtraServicesFrameworkOverlay_res.zip"],
+}
+
 runtime_resource_overlay {
     name: "ExtraServicesFrameworkOverlay",
-    manifest: "overlay/AndroidManifest.xml",
-    resource_dirs: select((
-        soong_config_variable("extra", "kde_connect"),
-        soong_config_variable("extra", "screenshots"),
-    ), {
-        (true, true): ["overlay/both"],
-        (true, default): ["overlay/clipboard"],
-        (default, default): ["overlay/screenshots"],
-    }),
+    resource_zips: [":ExtraServicesFrameworkOverlay_res"],
     product_specific: true,
 }
