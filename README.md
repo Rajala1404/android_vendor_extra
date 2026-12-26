@@ -1,7 +1,7 @@
 # Extras for LineageOS builds
 
-This repo adds Magisk, microG, Android Auto, network shares (NFS), JetBrains
-Mono and blob emojis to a LineageOS 24.0 build. LineageOS includes
+This repo adds Magisk, microG, Android Auto, KDE Connect, network shares (NFS),
+JetBrains Mono and blob emojis to a LineageOS 24.0 build. LineageOS includes
 `vendor/extra` by itself when the folder exists, so no other repo has to be
 changed or forked. Everything becomes part of the normal images, which the build
 signs with its own keys. A locked boot loader, the Updater and incremental OTAs
@@ -32,10 +32,10 @@ cd vendor/extra
 ```
 
 Then build as usual. `build/envsetup.sh` downloads Magisk, microG and the fonts
-from GitHub, about 125 MB, and checks them against the hashes in `download.py`.
-It only does this again when the versions there change. If the build runs in a
-container without internet access, run `vendor/extra/download.py` outside of it
-first.
+from GitHub and KDE Connect from F-Droid, about 135 MB, and checks them against
+the hashes in `download.py`. It only does this again when the versions there
+change. If the build runs in a container without internet access, run
+`vendor/extra/download.py` outside of it first.
 
 All parts are on by default. To leave some out, create `vendor/extra/local.mk`
 with one or more of these lines:
@@ -44,6 +44,7 @@ with one or more of these lines:
 EXTRA_MAGISK := false
 EXTRA_MICROG := false
 EXTRA_ANDROID_AUTO := false
+EXTRA_KDE_CONNECT := false
 EXTRA_NFS := false
 EXTRA_FONTS := false
 ```
@@ -121,6 +122,28 @@ more help for problems in the car.
 
 Before you install a build without Android Auto, uninstall the updates of the
 app. Otherwise Android may not start.
+
+## KDE Connect
+
+[KDE Connect](https://kdeconnect.kde.org) is preinstalled and may read the
+clipboard in the background. What you copy on the phone arrives on the connected
+computers by itself, without root and without granting anything over `adb`. The
+build contains F-Droid's release, so F-Droid can also update it.
+
+If KDE Connect comes from another source so far, for example the Play Store,
+uninstall it before you install the build. It has another signature, so Android
+would remove it together with its data. Pair the computers again after that.
+
+Android shows a message when KDE Connect reads the clipboard. "Show clipboard
+access" in the privacy settings turns these messages off. KDE Connect sends
+copied passwords too, unless "Skip sensitive clipboard sync" is on in the
+settings of its clipboard plugin.
+
+Normally, Android only lets the app in front read the clipboard. A small service
+in `kdeconnect/src` runs in Android's system process and answers one question
+differently: whether KDE Connect has the permission to read the clipboard in the
+background. Nothing changes for other apps. None of them can pass itself off as
+KDE Connect, because Android only accepts updates with the same signature.
 
 ## NFS
 
@@ -202,5 +225,6 @@ get further than its logo, install another build in the recovery with
 
 The files in this repo are under the Apache License 2.0. The apps and fonts are
 not part of it: Magisk is under the GPL 3.0, microG under the Apache License
-2.0, and both fonts under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
-Android Auto belongs to Google, so do not publish builds that contain it.
+2.0, KDE Connect under the GPL 2.0 or 3.0, and both fonts under the SIL Open
+Font License 1.1 (`fonts/OFL.txt`). Android Auto belongs to Google, so do not
+publish builds that contain it.

@@ -10,13 +10,16 @@ when all files are there. To update a file, change its URL and hash here.
 
 import hashlib
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 GITHUB = 'https://github.com'
 GITHUB_FILES = 'https://raw.githubusercontent.com'
+F_DROID = 'https://f-droid.org'
 
+# The addresses of each file, and its SHA-256
 FILES = {
     # Magisk 31.1. Android 17 needs at least 31.0.
     'magisk/Magisk.apk': (
@@ -37,6 +40,12 @@ FILES = {
     'microg/GsfProxy.apk': (
         f'{GITHUB}/microg/GsfProxy/releases/download/v0.1.0/GsfProxy.apk',
         '86891b174301f06a1c84187b545a0a2a57044c6b768f3e84e865908743349692',
+    ),
+    # KDE Connect 1.37.6. F-Droid moves old versions to its archive.
+    'kdeconnect/KdeConnect.apk': (
+        f'{F_DROID}/repo/org.kde.kdeconnect_tp_13706.apk',
+        f'{F_DROID}/archive/org.kde.kdeconnect_tp_13706.apk',
+        'a92205901130f86ca66aaad1d01efe410f2b866282125a560ae2ea224c05df54',
     ),
     # JetBrains Mono 2.304
     'fonts/JetBrainsMono.ttf': (
@@ -66,10 +75,21 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download(path: Path, url: str, expected: str) -> None:
+def open_first(urls: list[str]):
+    for url in urls[:-1]:
+        try:
+            return urllib.request.urlopen(url, timeout=60)
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+    return urllib.request.urlopen(urls[-1], timeout=60)
+
+
+def download(path: Path, urls: list[str], expected: str) -> None:
     print(f'vendor/extra: downloading {path.relative_to(ROOT)}', flush=True)
     part = path.with_name(path.name + '.part')
-    with urllib.request.urlopen(url, timeout=60) as source:
+    with open_first(urls) as source:
+        url = source.url
         with part.open('wb') as target:
             while chunk := source.read(1 << 20):
                 target.write(chunk)
@@ -82,12 +102,12 @@ def download(path: Path, url: str, expected: str) -> None:
 
 def main() -> None:
     failed = False
-    for name, (url, expected) in FILES.items():
+    for name, (*urls, expected) in FILES.items():
         path = ROOT / name
         if path.is_file() and sha256(path) == expected:
             continue
         try:
-            download(path, url, expected)
+            download(path, urls, expected)
         except (OSError, ValueError) as error:
             print(f'vendor/extra: {name}: {error}', file=sys.stderr)
             failed = True

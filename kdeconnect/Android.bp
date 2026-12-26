@@ -1,0 +1,44 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The release of F-Droid, unchanged. So F-Droid can also update it.
+android_app_import {
+    name: "KdeConnect",
+    enabled: select(soong_config_variable("extra", "kde_connect"), {
+        true: true,
+        default: false,
+    }),
+    apk: "KdeConnect.apk",
+    presigned: true,
+    preprocessed: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// Runs in Android's system process, see PRODUCT_SYSTEM_SERVER_JARS_EXTRA in
+// product.mk
+java_library {
+    name: "extra_clipboard_access",
+    enabled: select(soong_config_variable("extra", "kde_connect"), {
+        true: true,
+        default: false,
+    }),
+    srcs: ["src/**/*.java"],
+    libs: [
+        "framework",
+        "services.impl",
+    ],
+    sdk_version: "core_platform",
+    installable: true,
+    system_ext_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "KdeConnectFrameworkOverlay",
+    resource_dirs: ["overlay/res"],
+    manifest: "overlay/AndroidManifest.xml",
+    product_specific: true,
+}

@@ -9,6 +9,7 @@
 EXTRA_MAGISK ?= true
 EXTRA_MICROG ?= true
 EXTRA_ANDROID_AUTO ?= true
+EXTRA_KDE_CONNECT ?= true
 EXTRA_NFS ?= true
 EXTRA_FONTS ?= true
 
@@ -55,6 +56,19 @@ PRODUCT_PACKAGES += \
     AndroidAutoFrameworkOverlay \
     $(addprefix AndroidAutoPlaceholder,$(EXTRA_ANDROID_AUTO_PLACEHOLDERS)) \
     privapp-permissions-com.google.android.projection.gearhead.xml
+endif
+
+ifeq ($(EXTRA_KDE_CONNECT),true)
+$(call extra-require-file,kdeconnect/KdeConnect.apk,download.py)
+$(call soong_config_set_bool,extra,kde_connect,true)
+
+PRODUCT_PACKAGES += \
+    KdeConnect \
+    KdeConnectFrameworkOverlay \
+    extra_clipboard_access
+
+# Runs in Android's system process, after Android's and LineageOS' own services
+PRODUCT_SYSTEM_SERVER_JARS_EXTRA += system_ext:extra_clipboard_access
 endif
 
 ifeq ($(EXTRA_NFS),true)
